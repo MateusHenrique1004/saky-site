@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nosso Site</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&amp;family=Lora:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; margin: 0; }
+
+    @keyframes floatHeart {
+      0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+      50% { transform: translateY(-30px) rotate(10deg); opacity: 1; }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(37, 99, 235, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(37, 99, 235, 0.6); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1) rotate(180deg); }
+    }
+
+    .float-heart { animation: floatHeart 3s ease-in-out infinite; }
+    .fade-in-up { animation: fadeInUp 0.8s ease-out forwards; opacity: 0; }
+    .delay-1 { animation-delay: 0.2s; }
+    .delay-2 { animation-delay: 0.4s; }
+    .delay-3 { animation-delay: 0.6s; }
+    .delay-4 { animation-delay: 0.8s; }
+    .delay-5 { animation-delay: 1s; }
+    .delay-6 { animation-delay: 1.2s; }
+
+    .hero-shimmer {
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      background-size: 200% 100%;
+      animation: shimmer 4s linear infinite;
+    }
+
+    .card-romantic {
+      backdrop-filter: blur(10px);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .card-romantic:hover {
+      transform: translateY(-8px) scale(1.02);
+    }
+
+    .nav-btn {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s ease;
+    }
+    .nav-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 0; height: 0;
+      background: rgba(255,255,255,0.15);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    .nav-btn:hover::before {
+      width: 300px; height: 300px;
+    }
+    .nav-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+
+    .sparkle-dot {
+      position: absolute;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      animation: sparkle 2s ease-in-out infinite;
+    }
+
+    .petal {
+      position: absolute;
+      width: 12px; height: 12px;
+      border-radius: 50% 0;
+      opacity: 0.5;
+      animation: floatHeart 4s ease-in-out infinite;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #1a0a10; }
+    ::-webkit-scrollbar-thumb { background: #2563eb; border-radius: 4px; }
+
+    .romantic-divider {
+      display: flex; align-items: center; gap: 16px;
+      margin: 2rem 0;
+    }
+    .romantic-divider::before, .romantic-divider::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, transparent, #2563eb, transparent);
+    }
+
+    .glow-playing{
+      box-shadow: 0 0 8px #2563eb,
+                  0 0 16px #2563eb,
+                  0 0 24px rgba(37,99,235,0.6);
+      transform: scale(1.05);
+      transition: all 0.25s ease;
+    }
+
+    .image-lightbox{
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10,15,31,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      cursor: zoom-out;
+    }
+
+    .image-lightbox img{
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 14px;
+      box-shadow: 0 0 40px rgba(0,0,0,0.6);
+      animation: zoomIn 0.25s ease;
+    }
+
+    @keyframes zoomIn{
+      from{
+        transform: scale(0.8);
+        opacity:0;
+      }
+      to{
+        transform: scale(1);
+        opacity:1;
+      }
+    }
+
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full" style="background: linear-gradient(160deg, #0a0f1f 0%, #1e3a8a 30%, #0a0f1f 60%, #020617 100%); font-family: 'Lora', serif;">
+  <div id="app-wrapper" class="w-full h-full overflow-auto"><!-- Floating particles background -->
+   <div id="particles" class="fixed inset-0 pointer-events-none overflow-hidden" style="z-index:0;"></div><!-- HEADER / HERO -->
+   <header class="relative w-full overflow-hidden" style="min-height: 60%;">
+    <div class="absolute inset-0 hero-shimmer"></div><!-- Decorative hearts -->
+    <div class="absolute top-8 left-8 text-5xl float-heart" style="animation-delay:0s;">
+     💗
+    </div>
+    <div class="absolute top-16 right-12 text-3xl float-heart" style="animation-delay:0.8s;">
+     💕
+    </div>
+    <div class="absolute bottom-12 left-16 text-4xl float-heart" style="animation-delay:1.5s;">
+     🌹
+    </div>
+    <div class="absolute bottom-8 right-8 text-3xl float-heart" style="animation-delay:2s;">
+     ✨
+    </div>
+    <div class="absolute top-32 left-1/3 text-2xl float-heart" style="animation-delay:0.5s;">
+     💖
+    </div>
+    <div class="absolute top-20 right-1/3 text-4xl float-heart" style="animation-delay:1.2s;">
+     🤍
+    </div>
+    <div class="relative flex flex-col items-center justify-center text-center px-6 py-20" style="min-height: 60%;"><!-- Sparkle decorations -->
+     <div class="sparkle-dot" style="top:15%; left:20%; background:#f9a8b8; animation-delay:0s;"></div>
+     <div class="sparkle-dot" style="top:25%; right:25%; background:#ffd700; animation-delay:0.7s;"></div>
+     <div class="sparkle-dot" style="bottom:30%; left:30%; background:#fff; animation-delay:1.4s;"></div>
+     <div class="fade-in-up delay-1 mb-4"><span class="text-6xl md:text-8xl">💙</span></div>
+     <h1 id="hero-title" class="fade-in-up delay-2 text-5xl md:text-7xl lg:text-8xl font-bold mb-6 leading-tight" style="font-family: 'Playfair Display', serif; color: #93c5fd; text-shadow: 0 0 60px rgba(190,50,70,0.4), 0 4px 20px rgba(0,0,0,0.5);">Para a minha Saky</h1>
+     <p id="hero-subtitle" class="fade-in-up delay-3 text-xl md:text-2xl italic max-w-2xl" style="color: #5ab8ee; font-family: 'Lora', serif;">Você é a mulher da minha vida, e eu sou o homem mais feliz do mundo por ter você comigo. Eu te amo meu amor!</p>
+     <div class="fade-in-up delay-4 mt-10">
+      <svg width="80" height="40" viewbox="0 0 80 40" style="filter: drop-shadow(0 0 10px rgba(17, 0, 255, 0.5));"><path d="M40 38 C40 38, 5 18, 5 10 C5 2, 15 -2, 22 4 C28 9, 35 16, 40 22 C45 16, 52 9, 58 4 C65 -2, 75 2, 75 10 C75 18, 40 38, 40 38Z" fill="#2563eb" />
+      </svg>
+     </div>
+    </div>
+   </header>
+   
+   <!-- BODY CONTENT -->
+   <!-- Image Gallery -->
+    <div class="fade-in-up delay-6 max-w-5xl mx-auto mt-16 grid grid-cols-2 md:grid-cols-3 gap-4">
+
+      <div class="rounded-xl overflow-hidden flex items-center justify-center aspect-square relative" style="border: 1px solid rgba(37,99,235,0.3);">
+        <img src="static/img/img2.jpeg"
+          style="width:100%; height:100%; object-fit:cover;">
+      </div>
+
+      <div class="rounded-xl overflow-hidden flex items-center justify-center aspect-square relative" style="border: 1px solid rgba(37,99,235,0.3);">
+        <img src="static/img/img4.jpeg" 
+            style="width:100%; height:100%; object-fit:cover;">
+      </div>
+
+      <div class="rounded-xl overflow-hidden flex items-center justify-center aspect-square relative" style="border: 1px solid rgba(37,99,235,0.3);">
+        <img src="static/img/img3.jpeg" 
+            style="width:100%; height:100%; object-fit:cover;">
+      </div>
+
+      <div class="rounded-xl overflow-hidden flex items-center justify-center aspect-square relative" style="border: 1px solid rgba(37,99,235,0.3);">
+        <img src="static/img/img1.jpeg" 
+            style="width:100%; height:100%; object-fit:cover;">
+      </div>
+
+      <div class="rounded-xl overflow-hidden flex items-center justify-center aspect-square relative" style="border: 1px solid rgba(37,99,235,0.3);">
+        <img src="static/img/img5.jpeg" 
+            style="width:100%; height:100%; object-fit:cover;">
+      </div>
+
+      <div class="rounded-xl overflow-hidden flex items-center justify-center aspect-square relative" style="border: 1px solid rgba(37,99,235,0.3);">
+        <img src="static/img/img6.jpeg" 
+            style="width:100%; height:100%; object-fit:cover;">
+      </div>
+
+    </div>
+
+   <main class="relative w-full px-4 md:px-8 lg:px-16 py-16" style="z-index:1;">
+    <div class="romantic-divider fade-in-up delay-3"><span style="color: #2563eb; font-size: 1.5rem;">♥</span>
+    </div><!-- Cards Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto mt-8"><!-- Card 1 -->
+     <div class="card-romantic fade-in-up delay-3 rounded-2xl p-8 flex flex-col items-center text-center" style="background: linear-gradient(135deg, rgba(37,99,235,0.15), rgba(10,15,31,0.8)); border: 1px solid rgba(37,99,235,0.25);">
+      <div class="w-24 h-24 rounded-full flex items-center justify-center mb-6" style="background: linear-gradient(135deg, #2563eb, #1e3a8a); animation: pulse-glow 3s ease-in-out infinite;"><span class="text-4xl">📖</span>
+      </div>
+      <h3 id="section-one-title" class="text-2xl font-bold mb-4" style="font-family: 'Playfair Display', serif; color: #93c5fd;">Nossa História</h3>
+      <p id="section-one-text" class="leading-relaxed" style="color: #d4a0a0;">Lado a lado… quem poderia imaginar que começaríamos nossa aventura em um grupo de Marvel e DC? Naquela época, minha maior preocupação era encontrar os melhores wallpapers dos personagens para te impressionar nos eventos que você elaborava. Eu sempre te admirei tanto, desde aquela época. Eu sempre ia dormir esperando uma mensagem sua para ver no outro dia de manhã, e você sempre dizia que eu ia dormir cedo demais. Lembro até hoje daquela tarde em que nós dissemos um ao outro o que sentíamos. Depois, fomos nos aventurar, lado a lado, em um mundo ninja, você de Sakura e eu de Sasuke. Nessa época, tínhamos que sobreviver àquela pandemia, anotando tudo no diário da vila. Mesmo com o tempo nos separando, aqui estamos juntos novamente, lado a lado, mais fortes, dessa vez como Saky e Mateus, encarando o mundo real e seus desafios. Mas sabe de uma coisa? Quando estou junto com você, sinto que sou capaz de fazer qualquer coisa. Você sempre me dá forças. Porque, no final de tudo, o meu lugar favorito sempre será ao seu lado.</p>
+      <div class="mt-6 flex gap-2"><span class="petal" style="background:#2563eb; position:relative; animation-delay:0s;"></span> <span class="petal" style="background:#f9a8b8; position:relative; animation-delay:0.5s;"></span> <span class="petal" style="background:#2563eb; position:relative; animation-delay:1s;"></span>
+      </div>
+     </div><!-- Card 2 -->
+     <div class="card-romantic fade-in-up delay-4 rounded-2xl p-8 flex flex-col items-center text-center" style="background: linear-gradient(135deg, rgba(37,99,235,0.15), rgba(10,15,31,0.8)); border: 1px solid rgba(37,99,235,0.25);">
+      <div class="w-24 h-24 rounded-full flex items-center justify-center mb-6" style="background: linear-gradient(135deg, #2563eb, #1e3a8a); animation: pulse-glow 3s ease-in-out infinite; animation-delay: 1s;"><span class="text-4xl">✨</span>
+      </div>
+      <h3 id="section-two-title" class="text-2xl font-bold mb-4" style="font-family: 'Playfair Display', serif; color: #93c5fd;">Nosso Encontro</h3>
+      <p id="section-two-text" class="leading-relaxed" style="color: #d4a0a0;">Após passarmos por todos os desafios juntos, quem diria? Saky e Mateus se encontrando. Eu sempre sonhei com o dia em que iria ver você pessoalmente, então olhar para você lá naquela rodoviária foi literalmente um sonho realizado. Dia após dia eu me apaixono por você, e no dia do nosso encontro não foi diferente: eu me apaixonei novamente quando te vi. Você é tão linda, meu amor. Foi um prazer enorme que tive na minha vida poder tocar o seu rosto, te beijar e olhar bem fundo nos seus olhos; seus olhinhos tão brilhantes... eu ficaria para sempre olhando para eles. Por muito pouco a gente não levou aquele pokémon rechonchudo como nosso mascote... Depois, a nossa aventura seguiu para o hotel (só não era um 5 estrelas igual ao de Curitiba). De rodoviária em rodoviária a gente ia seguindo, de ônibus em ônibus. Com toda certeza, a melhor semana da minha vida foi essa que passei ao seu lado. Eu me emociono sempre que lembro daquele ônibus vermelho levando a minha Saky aventureira embora... Mas eu te garanto, meu amor, que essa nossa distância é provisória; em breve estaremos juntos novamente.</p>
+      <div class="mt-6 flex gap-2"><span class="petal" style="background:#f9a8b8; position:relative; animation-delay:0.3s;"></span> <span class="petal" style="background:#2563eb; position:relative; animation-delay:0.8s;"></span> <span class="petal" style="background:#f9a8b8; position:relative; animation-delay:1.3s;"></span>
+      </div>
+     </div><!-- Card 3 -->
+     <div class="card-romantic fade-in-up delay-5 rounded-2xl p-8 flex flex-col items-center text-center" style="background: linear-gradient(135deg, rgba(37,99,235,0.15), rgba(10,15,31,0.8)); border: 1px solid rgba(37,99,235,0.25);">
+      <div class="w-24 h-24 rounded-full flex items-center justify-center mb-6" style="background: linear-gradient(135deg, #2563eb, #1e3a8a); animation: pulse-glow 3s ease-in-out infinite; animation-delay: 2s;"><span class="text-4xl">💌</span>
+      </div>
+      <h3 id="section-three-title" class="text-2xl font-bold mb-4" style="font-family: 'Playfair Display', serif; color: #93c5fd;">Nosso Futuro</h3>
+      <p id="section-three-text" class="leading-relaxed" style="color: #d4a0a0;">Temos um futuro inteiro pela frente, e sabe o melhor de tudo, meu amor? Vamos estar juntos. Neste ano de 2026, no finalzinho, tem um negocinho... ou talvez possa ser no começo do ano que vem. Mas eu te garanto: eu vou me mudar para junto de você, minha princesa. Assim vamos viver juntinhos: eu, você e a nossa fiel escudeira, a Emika. Eu mal posso esperar para viver com você logo, acordar de manhã ao seu lado e poder olhar para você desde a hora em que você acorda até o momento em que você vai dormir. Quero cuidar de você, te proteger do frio quando você se descobrir à noite. Eu tenho certeza de que minha vida ao seu lado vai ser a melhor possível. E sabe o porquê? Porque eu amo você, você é a minha vida. Uma mulher incrível, estudiosa, esforçada, responsável, carinhosa, dedicada e perfeita. Não há outro lugar em que eu gostaria de viver, senão ao seu lado. Nós vamos passear e viajar bastante. Teremos a nossa casa (afinal já temos toda a planta pronta salva no Paint). A cada dia que passa, esse sonho se aproxima mais. Mas quero que você saiba, meu amor, que pelo simples fato de você existir na minha vida, isso já me torna o homem mais feliz do mundo.</p>
+      <div class="mt-6 flex gap-2"><span class="petal" style="background:#2563eb; position:relative; animation-delay:0.6s;"></span> <span class="petal" style="background:#f9a8b8; position:relative; animation-delay:1.1s;"></span> <span class="petal" style="background:#2563eb; position:relative; animation-delay:1.6s;"></span>
+      </div>
+     </div>
+    </div><!-- Quote Section -->
+    <div class="fade-in-up delay-5 max-w-3xl mx-auto mt-16 text-center px-8 py-10 rounded-2xl relative" style="background: linear-gradient(135deg, #2563eb, #1e3a8a); border: 1px solid rgba(249,168,184,0.3);">
+    <span class="text-5xl mb-4 block">♾️</span>
+    <blockquote class="text-xl md:text-2xl italic leading-relaxed" style="color: #bfdbfe; font-family: 'Lora', serif;">
+    <strong>infinito</strong><br><br>
+    são os números entre zero e um e a possibilidade de eu amar você para sempre;<br>
+    é a quantidade de estrelas no céu e a quantidade de dias que eu vou te amar mais um;<br>
+    é um conjunto maior do que o universo, mas onde ainda assim não cabe nós dois.<br><br>
+    é o número de vidas que eu viveria só para te encontrar outra vez.
+    </blockquote>
+    <p class="mt-4 text-sm" style="color: #bfdbfe;">
+    Trecho do livro: <em>Para ressignificar um grande amor</em><br>
+    João Doederlein (@akapoeta)</p>
+    </div>
+
+    <div class="romantic-divider fade-in-up delay-5 mt-16"><span style="color: #2563eb; font-size: 1.5rem;">♥</span>
+    </div>
+    
+    <!-- NAVIGATION BUTTONS -->
+    <section class="max-w-4xl mx-auto mt-8 mb-16">
+
+     <h2 class="text-3xl font-bold text-center mb-10 fade-in-up delay-5" style="font-family: 'Playfair Display', serif; color: #93c5fd;">Nossos Momentos 💫</h2>
+
+     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6"><button id="btn-one" class="nav-btn fade-in-up delay-4 rounded-2xl px-8 py-6 flex items-center gap-5 text-left" style="background: linear-gradient(135deg, #2563eb, #1e3a8a); border: 1px solid rgba(249,168,184,0.3);" onclick="navigateTo('galeria')">
+       <div class="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0" style="background: rgba(255,255,255,0.15);"><i data-lucide="image" style="width:28px; height:28px; color:#bfdbfe;"></i>
+       </div>
+       <div><span id="btn-one-text" class="text-lg font-bold block" style="color: #93c5fd; font-family: 'Playfair Display', serif;">Nossos Passatempos</span> <span class="text-sm" style="color: rgba(255,255,255,0.7);">Coisas de Saky e Mateus</span>
+       </div><i data-lucide="chevron-right" class="ml-auto flex-shrink-0" style="width:24px; height:24px; color:rgba(255,255,255,0.15);"></i> </button> <button id="btn-two" class="nav-btn fade-in-up delay-5 rounded-2xl px-8 py-6 flex items-center gap-5 text-left" style="background: linear-gradient(135deg, #2563eb, #1e3a8a); border: 1px solid rgba(37,99,235,0.4);" onclick="navigateTo('playlist')">
+       <div class="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0" style="background: rgba(255,255,255,0.15)"><i data-lucide="music" style="width:28px; height:28px; color:#bfdbfe;"></i>
+       </div>
+       <div><span id="btn-two-text" class="text-lg font-bold block" style="color: #93c5fd; font-family: 'Playfair Display', serif;">Músicas da Minha Saky</span> <span class="text-sm" style="color: rgba(255,255,255,0.7);">Algumas das suas músicas favoritas</span>
+       </div><i data-lucide="chevron-right" class="ml-auto flex-shrink-0" style="width:24px; height:24px; color:rgba(255,255,255,0.15);"></i> </button> <button id="btn-three" class="nav-btn fade-in-up delay-5 rounded-2xl px-8 py-6 flex items-center gap-5 text-left" style="background: linear-gradient(135deg, #2563eb, #1e3a8a); border: 1px solid rgba(37,99,235,0.4);" onclick="navigateTo('carta')">
+       <div class="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0" style="background: rgba(255,255,255,0.15)"><i data-lucide="pen-tool" style="width:28px; height:28px; color:#bfdbfe;"></i>
+       </div>
+       <div><span id="btn-three-text" class="text-lg font-bold block" style="color: #93c5fd; font-family: 'Playfair Display', serif;">Bilhete do Amor</span> <span class="text-sm" style="color: rgba(255,255,255,0.7);">Para a minha Saky</span>
+       </div><i data-lucide="chevron-right" class="ml-auto flex-shrink-0" style="width:24px; height:24px; color:rgba(255,255,255,0.15);"></i> </button> <button id="btn-four" class="nav-btn fade-in-up delay-6 rounded-2xl px-8 py-6 flex items-center gap-5 text-left" style="background: linear-gradient(135deg, #2563eb, #1e3a8a); border: 1px solid rgba(37,99,235,0.4);" onclick="navigateTo('planos')">
+       <div class="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0" style="background: rgba(255,255,255,0.15);"><i data-lucide="map-pin" style="width:28px; height:28px; color:#bfdbfe;"></i>
+       </div>
+       <div><span id="btn-four-text" class="text-lg font-bold block" style="color: #93c5fd; font-family: 'Playfair Display', serif;">Nossos Planos</span> <span class="text-sm" style="color: rgba(255,255,255,0.7);">Próximos passos</span>
+       </div><i data-lucide="chevron-right" class="ml-auto flex-shrink-0" style="width:24px; height:24px; color:rgba(255,255,255,0.15);"></i> </button>
+     </div>
+
+    </section>
+    
+    <!-- Footer -->
+    <footer class="text-center pb-12">
+     <div class="text-3xl mb-3">
+      💙
+     </div>
+     <p class="text-sm" style="color: #93c5fd;">Se você chegou até aqui amor, você ganha +1 beijo do seu namorado. Pode ir cobrar!</p>
+    </footer>
+   </main>
+   
+   <!-- PAGE OVERLAY (for navigation) -->
+    <div id="page-overlay" class="fixed inset-0 flex items-center justify-center p-6" style="z-index:100; display:none; background: rgba(10,3,6,0.35); backdrop-filter: blur(20px);">
+
+      <div class="w-full max-w-2xl rounded-3xl p-10 text-center relative flex flex-col"
+      style="
+      background: linear-gradient(135deg, rgba(37,99,235,0.15), rgba(10,15,31,0.9));
+      border: 1px solid rgba(37,99,235,0.3);
+      max-height:85vh;
+      overflow:hidden;
+      ">
+
+        <button onclick="closeOverlay()" class="absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center"
+        style="background: rgba(190,50,70,0.3); color:#93c5fd; border:none; cursor:pointer;">
+          <i data-lucide="x" style="width:20px;height:20px;"></i>
+        </button>
+
+        <div id="page-content" style="display:flex; flex-direction:column; flex:1; overflow:hidden;"></div>
+
+      </div>
+
+    </div>
+    
+  </div>
+  <script>
+
+  // Page content for navigation buttons
+  const pages = {
+    galeria: {
+      emoji: '🎮',
+      title: 'Nossos Passatempos',
+      content: `
+        <div style="flex:1; overflow-y:auto; padding-right:6px;">
+
+          <p style="color:#93c5fd; margin-bottom:24px;">
+          As coisas que fazemos no nosso tempo livre amorzinho.
+          </p>
+
+          <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; margin-top:16px;">
+
+            <div style="aspect-ratio:1; border-radius:12px; overflow:hidden;">
+              <img src="static/img/mlbb.jpeg" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+
+            <div style="aspect-ratio:1; border-radius:12px; overflow:hidden;">
+              <img src="static/img/gameplay.jpeg" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+
+            <div style="aspect-ratio:1; border-radius:12px; overflow:hidden;">
+              <img src="static/img/desenhos.jpg" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+
+            <div style="aspect-ratio:1; border-radius:12px; overflow:hidden;">
+              <img src="static/img/tierlist.jpeg" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+
+          </div>
+
+          <p style="color:#60a5fa; font-size:0.85rem; margin-top:20px; font-style:italic;">
+          💙Minha namorada é incrível💙
+          </p>
+
+        </div>
+      `
+    },
+
+    playlist: {
+      emoji: '🎵',
+      title: 'Músicas da Minha Saky',
+      content: `
+        <div style="flex:1; overflow-y:auto; padding:12px 6px; display:flex; flex-direction:column; gap:20px;">
+
+        <p style="color:#93c5fd; margin-bottom:10px;">
+        Algumas das suas músicas preferidas e outras extras💙
+        </p>
+
+        ${createMusicPlayer("loveSong","Love Drug","Lady Gaga","LoveDrugLadyGaga.mpeg")}
+        ${createMusicPlayer("luaSong","Lua Cheia","Marina Sena","LuaCheiaMarinaSena.mpeg")}
+        ${createMusicPlayer("gabrielaSong","Gabriela","KATSEYE","GabrielaKetseye.mpeg")}
+        ${createMusicPlayer("anos80Song","Anos 80","VMZ","Anos80VMZ.mpeg")}
+        ${createMusicPlayer("lpSong","The Emptiness Machine","Linkin Park","TheEmptinessMachineLP.mpeg")}
+
+        </div>
+      `
+    },
+
+    carta: {
+      emoji: '💌',
+      title: 'Bilhete do Amor',
+      content: `
+        <div style="flex:1; overflow-y:auto; padding-right:6px;">
+
+          <div style="text-align:left; padding:20px; background:linear-gradient(135deg, rgba(37,99,235,0.08), rgba(10,15,31,0.4)); border-radius:16px; border:1px solid rgba(37,99,235,0.15);">
+            <p style="color:#bfdbfe; font-family:'Playfair Display',serif; font-style:italic; line-height:1.9; font-size:1.05rem;">
+              Para a Minha Saky 💙<br><br>
+              Minha princesa,<br><br>
+              Eu não consigo expressar em palavras tudo o que eu sinto por você. Se fosse para tentar, levaria uma vida inteira para conseguir terminar de dizer tudo o que eu amo em você e o quanto você é especial para mim. Ter você na minha vida é a melhor coisa que poderia ter acontecido comigo.<br><br>
+              <span style="color:#93c5fd;">Você é a minha escolha todos os dias.</span><br>
+              <span style="color:#93c5fd;">Você é a minha certeza todos os dias.</span><br><br>
+              Eu amo seu jeito, sua personalidade, sua dedicação e esforço, seu sorriso, seu olhar, cada detalhe do seu corpo. Ouvir sua risada me faz ser o cara mais feliz do mundo. Estar com você é incrível, você é incrível.<br><br>
+              Mal posso esperar pelo dia em que estaremos juntos, sem essa distância, para que eu possa te dar um beijo na testa e dizer:<br><br>
+              <span style="color:#60a5fa; font-style:italic;">
+              "Conseguimos, meu amor."
+              </span><br><br>
+              Por mais que "bom é aqui" kkk,<br>
+              Bom mesmo é ficar junto com você.<br><br>
+              Eu amo você muito demais, minha princesa.<br><br>
+              <span style="color:#60a5fa;">Com todo o amor do mundo,</span><br>
+              <span style="color:#93c5fd;">Seu Amorzinho 💙</span>
+            </p>
+          </div>
+
+        </div>
+      `
+    },
+
+    planos: {
+      emoji: '🗺️',
+      title: 'Nossos Planos',
+      content: `
+        <div style="flex:1; overflow-y:auto; padding:12px 6px; display:flex; flex-direction:column; gap:20px;">
+
+          <p style="color:#93c5fd; margin-bottom:24px;">
+            Nossas próximas missões.
+          </p>
+
+          <div style="text-align:left; display:flex; flex-direction:column; gap:16px;">
+            ${[
+              ['🏠', 'Alugar uma casa para morarmos juntos'],
+              ['👩🏻', 'Sarnear a Emika em um dia qualquer'],
+              ['🎤', 'Cantar Golden be Golden be Golden'],
+              ['🐶', 'Ter um Golden Retriever chamado Golden be Golden be Golden'],
+              ['🛋️', 'Comprar nossos móveis'],
+              ['🔑', 'Ter um balcãozinho perto da porta para guardar um negocinho'],
+              ['🕺', 'Arrumar nossas estantes de bonequinhos'],
+              ['🧩', 'Montar um quebra-cabeças de 5.000 peças (começando pela borda)'],
+              ['🔍', 'Zerar o jogo de detetive']
+            ].map(p => `
+              <div style="
+                display:flex;
+                align-items:center;
+                gap:16px;
+                padding:14px 20px;
+                background:linear-gradient(135deg, rgba(37,99,235,0.1), rgba(10,15,31,0.5));
+                border-radius:12px;
+                border:1px solid rgba(37,99,235,0.15);
+              ">
+                <span style="font-size:1.8rem;">${p[0]}</span>
+                <span style="color:#bfdbfe; font-size:1rem;">${p[1]}</span>
+              </div>
+            `).join('')}
+          </div>
+
+        </div>
+      `
+    }
+  };
+
+  function navigateTo(page) {
+
+    const p = pages[page];
+    if (!p) return;
+
+    const overlay = document.getElementById('page-overlay');
+    const content = document.getElementById('page-content');
+
+    content.innerHTML = `
+      <div style="font-size:3.5rem; margin-bottom:12px;">${p.emoji}</div>
+      <h2 style="font-family:'Playfair Display',serif; color:#bfdbfe; font-size:2rem; margin-bottom:16px;">${p.title}</h2>
+      ${p.content}
+    `;
+
+    overlay.style.display = 'flex';
+
+    // 🔹 inicializa os players quando abrir a playlist
+    if(page === "playlist"){
+      setTimeout(()=>{
+        initializeMusicPlayers();
+      },100);
+    }
+
+    overlay.style.opacity = '0';
+
+    requestAnimationFrame(() => {
+      overlay.style.transition = 'opacity 0.4s ease';
+      overlay.style.opacity = '1';
+    });
+
+    lucide.createIcons();
+
+  }
+
+  function closeOverlay(){
+
+    const overlay = document.getElementById('page-overlay');
+
+    document.querySelectorAll("audio").forEach(a=>{
+    a.pause();
+    a.currentTime = 0;
+    });
+
+    overlay.style.transition = 'opacity 0.3s ease';
+    overlay.style.opacity = '0';
+
+    setTimeout(()=>{
+    overlay.style.display='none';
+    },300);
+
+  }
+
+  // Floating particles
+  function createParticles() {
+    const container = document.getElementById('particles');
+    const hearts = ['♥', '♡', '✦', '·'];
+    for (let i = 0; i < 20; i++) {
+      const el = document.createElement('div');
+      el.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      el.style.cssText = `
+        position:absolute;
+        left:${Math.random()*100}%;
+        top:${Math.random()*100}%;
+        font-size:${8 + Math.random()*14}px;
+        color:rgba(190,50,70,${0.1 + Math.random()*0.2});
+        animation:floatHeart ${3+Math.random()*4}s ease-in-out infinite;
+        animation-delay:${Math.random()*5}s;
+      `;
+      container.appendChild(el);
+    }
+  }
+  createParticles();
+
+  // Element SDK
+  const defaultConfig = {
+    background_color: '#0a0f1f',
+    surface_color: 'rgba(190,50,70,0.15)',
+    text_color: '#93c5fd',
+    primary_action_color: '#2563eb',
+    secondary_action_color: '#1e3a8a',
+    font_family: 'Playfair Display',
+    font_size: 16,
+    hero_title: 'Para a minha Saky',
+    hero_subtitle: 'Você é a mulher da minha vida, e eu sou o homem mais feliz do mundo por ter você comigo. Eu te amo meu amor!',
+    section_one_title: 'Nossa História',
+    section_one_text: 'Lado a lado… quem poderia imaginar que começaríamos nossa aventura em um grupo de Marvel e DC? Naquela época, minha maior preocupação era encontrar os melhores wallpapers dos personagens para te impressionar nos eventos que você elaborava. Eu sempre te admirei tanto, desde aquela época. Eu sempre ia dormir esperando uma mensagem sua para ver no outro dia de manhã, e você sempre dizia que eu ia dormir cedo demais. Lembro até hoje daquela tarde em que nós dissemos um ao outro o que sentíamos. Depois, fomos nos aventurar, lado a lado, em um mundo ninja, você de Sakura e eu de Sasuke. Nessa época, tínhamos que sobreviver àquela pandemia, anotando tudo no diário da vila. Mesmo com o tempo nos separando, aqui estamos juntos novamente, lado a lado, mais fortes, dessa vez como Saky e Mateus, encarando o mundo real e seus desafios. Mas sabe de uma coisa? Quando estou junto com você, sinto que sou capaz de fazer qualquer coisa. Você sempre me dá forças. Porque, no final de tudo, o meu lugar favorito sempre será ao seu lado.',
+    section_two_title: 'Nosso Encontro',
+    section_two_text: 'Após passarmos por todos os desafios juntos, quem diria? Saky e Mateus se encontrando. Eu sempre sonhei com o dia em que iria ver você pessoalmente, então olhar para você lá naquela rodoviária foi literalmente um sonho realizado. Dia após dia eu me apaixono por você, e no dia do nosso encontro não foi diferente: eu me apaixonei novamente quando te vi. Você é tão linda, meu amor. Foi um prazer enorme que tive na minha vida poder tocar o seu rosto, te beijar e olhar bem fundo nos seus olhos; seus olhinhos tão brilhantes... eu ficaria para sempre olhando para eles. Por muito pouco a gente não levou aquele pokémon rechonchudo como nosso mascote... Depois, a nossa aventura seguiu para o hotel (só não era um 5 estrelas igual ao de Curitiba). De rodoviária em rodoviária a gente ia seguindo, de ônibus em ônibus. Com toda certeza, a melhor semana da minha vida foi essa que passei ao seu lado. Eu me emociono sempre que lembro daquele ônibus vermelho levando a minha Saky aventureira embora... Mas eu te garanto, meu amor, que essa nossa distância é provisória; em breve estaremos juntos novamente.',
+    section_three_title: 'Nosso Futuro',
+    section_three_text: 'Temos um futuro inteiro pela frente, e sabe o melhor de tudo, meu amor? Vamos estar juntos. Neste ano de 2026, no finalzinho, tem um negocinho... ou talvez possa ser no começo do ano que vem. Mas eu te garanto: eu vou me mudar para junto de você, minha princesa. Assim vamos viver juntinhos: eu, você e a nossa fiel escudeira, a Emika. Eu mal posso esperar para viver com você logo, acordar de manhã ao seu lado e poder olhar para você desde a hora em que você acorda até o momento em que você vai dormir. Quero cuidar de você, te proteger do frio quando você se descobrir à noite. Eu tenho certeza de que minha vida ao seu lado vai ser a melhor possível. E sabe o porquê? Porque eu amo você, você é a minha vida. Uma mulher incrível, estudiosa, esforçada, responsável, carinhosa, dedicada e perfeita. Não há outro lugar em que eu gostaria de viver, senão ao seu lado. Nós vamos passear e viajar bastante. Teremos a nossa casa (afinal já temos toda a planta pronta salva no Paint). A cada dia que passa, esse sonho se aproxima mais. Mas quero que você saiba, meu amor, que pelo simples fato de você existir na minha vida, isso já me torna o homem mais feliz do mundo.',
+    btn_one_text: 'Nossos Passatempos',
+    btn_two_text: 'Músicas da Minha Saky',
+    btn_three_text: 'Bilhete do Amor',
+    btn_four_text: 'Nossos Planos'
+  };
+
+  async function onConfigChange(config) {
+    const c = { ...defaultConfig, ...config };
+
+    document.getElementById('hero-title').textContent = c.hero_title;
+    document.getElementById('hero-subtitle').textContent = c.hero_subtitle;
+    document.getElementById('section-one-title').textContent = c.section_one_title;
+    document.getElementById('section-one-text').textContent = c.section_one_text;
+    document.getElementById('section-two-title').textContent = c.section_two_title;
+    document.getElementById('section-two-text').textContent = c.section_two_text;
+    document.getElementById('section-three-title').textContent = c.section_three_title;
+    document.getElementById('section-three-text').textContent = c.section_three_text;
+    document.getElementById('btn-one-text').textContent = c.btn_one_text;
+    document.getElementById('btn-two-text').textContent = c.btn_two_text;
+    document.getElementById('btn-three-text').textContent = c.btn_three_text;
+    document.getElementById('btn-four-text').textContent = c.btn_four_text;
+
+    // Apply colors
+    document.body.style.background = `linear-gradient(160deg, ${c.background_color} 0%, ${c.secondary_action_color} 30%, ${c.background_color} 60%, #0d0509 100%)`;
+
+    document.getElementById('hero-title').style.color = c.text_color;
+    document.getElementById('hero-subtitle').style.color = c.text_color;
+
+    document.querySelectorAll('.card-romantic h3').forEach(el => el.style.color = c.text_color);
+
+    // Font
+    const fontStack = `${c.font_family}, Playfair Display, serif`;
+    document.getElementById('hero-title').style.fontFamily = fontStack;
+    document.querySelectorAll('.card-romantic h3').forEach(el => el.style.fontFamily = fontStack);
+    document.querySelectorAll('.nav-btn span:first-child').forEach(el => el.style.fontFamily = fontStack);
+
+    // Font size
+    const base = c.font_size || 16;
+    document.getElementById('hero-title').style.fontSize = `${base * 4}px`;
+    document.getElementById('hero-subtitle').style.fontSize = `${base * 1.4}px`;
+    document.querySelectorAll('.card-romantic h3').forEach(el => el.style.fontSize = `${base * 1.5}px`);
+    document.querySelectorAll('.card-romantic p').forEach(el => el.style.fontSize = `${base}px`);
+  }
+
+  function mapToCapabilities(config) {
+    const c = { ...defaultConfig, ...config };
+    return {
+      recolorables: [
+        { get: () => c.background_color || defaultConfig.background_color, set: (v) => { c.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+        { get: () => c.surface_color || defaultConfig.surface_color, set: (v) => { c.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+        { get: () => c.text_color || defaultConfig.text_color, set: (v) => { c.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+        { get: () => c.primary_action_color || defaultConfig.primary_action_color, set: (v) => { c.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); } },
+        { get: () => c.secondary_action_color || defaultConfig.secondary_action_color, set: (v) => { c.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); } }
+      ],
+      borderables: [],
+      fontEditable: {
+        get: () => c.font_family || defaultConfig.font_family,
+        set: (v) => { c.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+      },
+      fontSizeable: {
+        get: () => c.font_size || defaultConfig.font_size,
+        set: (v) => { c.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+      }
+    };
+  }
+
+  function mapToEditPanelValues(config) {
+    const c = { ...defaultConfig, ...config };
+    return new Map([
+      ['hero_title', c.hero_title],
+      ['hero_subtitle', c.hero_subtitle],
+      ['section_one_title', c.section_one_title],
+      ['section_one_text', c.section_one_text],
+      ['section_two_title', c.section_two_title],
+      ['section_two_text', c.section_two_text],
+      ['section_three_title', c.section_three_title],
+      ['section_three_text', c.section_three_text],
+      ['btn_one_text', c.btn_one_text],
+      ['btn_two_text', c.btn_two_text],
+      ['btn_three_text', c.btn_three_text],
+      ['btn_four_text', c.btn_four_text]
+    ]);
+  }
+
+  if (window.elementSdk) {
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange,
+      mapToCapabilities,
+      mapToEditPanelValues
+    });
+  }
+
+  lucide.createIcons();
+
+  function createMusicPlayer(id, title, artist, file){
+
+    return `
+    <div style="
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    padding:20px;
+    border-radius:14px;
+    background:linear-gradient(135deg, rgba(37,99,235,0.15), rgba(10,15,31,0.6));
+    border:1px solid rgba(37,99,235,0.25);
+    ">
+
+    <div style="display:flex; align-items:center; gap:16px;">
+
+    <button id="playBtn_${id}" onclick="toggleMusic('${id}')" style="
+    width:52px;
+    height:52px;
+    border-radius:50%;
+    border:none;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#2563eb;
+    color:white;
+    font-size:22px;
+    ">
+    ▶
+    </button>
+
+    <div>
+    <div style="color:#bfdbfe; font-weight:600;">
+    ${title}
+    </div>
+    <div style="color:#60a5fa; font-size:0.85rem;">
+    ${artist}
+    </div>
+    </div>
+
+    </div>
+
+    <input 
+    id="progress_${id}"
+    type="range"
+    value="0"
+    min="0"
+    max="100"
+    style="width:100%; cursor:pointer;"
+    >
+
+    <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#60a5fa;">
+    <span id="current_${id}">0:00</span>
+    <span id="duration_${id}">0:00</span>
+    </div>
+
+    <audio id="${id}" preload="metadata">
+    <source src="static/music/${file}" type="audio/mpeg">
+    </audio>
+
+    </div>
+    `;
+  }
+
+  function initializeMusicPlayers(){
+
+    document.querySelectorAll("audio").forEach(audio => {
+
+      const id = audio.id;
+
+      const progressBar = document.getElementById("progress_" + id);
+      const currentTimeEl = document.getElementById("current_" + id);
+      const durationEl = document.getElementById("duration_" + id);
+      const playBtn = document.getElementById("playBtn_" + id);
+
+      if(!progressBar || !currentTimeEl || !durationEl) return;
+
+      // 🔹 FORÇA a barra iniciar no começo
+      progressBar.value = 0;
+      progressBar.setAttribute("value", 0);
+      currentTimeEl.textContent = "0:00";
+
+      setTimeout(() => {
+        progressBar.value = 0;
+      }, 10);
+
+      // evita duplicar eventos
+      if(audio.dataset.initialized) return;
+
+      audio.dataset.initialized = "true";
+
+      audio.load();
+
+      audio.addEventListener("loadedmetadata", ()=>{
+        durationEl.textContent = formatTime(audio.duration);
+      });
+
+      audio.addEventListener("timeupdate", ()=>{
+
+        const percent = (audio.currentTime / audio.duration) * 100;
+        progressBar.value = percent;
+
+        currentTimeEl.textContent = formatTime(audio.currentTime);
+
+      });
+
+      progressBar.addEventListener("input", ()=>{
+
+        const time = (progressBar.value / 100) * audio.duration;
+        audio.currentTime = time;
+
+      });
+
+      audio.addEventListener("ended", ()=>{
+
+        progressBar.value = 0;
+        currentTimeEl.textContent = "0:00";
+
+        if(playBtn){
+          playBtn.innerHTML = "▶";
+          playBtn.classList.remove("glow-playing");
+        }
+
+      });
+
+    });
+
+  }
+
+  function toggleMusic(id){
+
+    const audio = document.getElementById(id);
+    const playBtn = document.getElementById("playBtn_" + id);
+    const progressBar = document.getElementById("progress_" + id);
+    const currentTimeEl = document.getElementById("current_" + id);
+    const durationEl = document.getElementById("duration_" + id);
+
+    if(!audio) return;
+
+    // 🔹 Pausar todas as outras músicas
+    document.querySelectorAll("audio").forEach(a => {
+
+      if(a.id !== id){
+
+        a.pause();
+        a.currentTime = 0;
+
+        const btn = document.getElementById("playBtn_" + a.id);
+        const progress = document.getElementById("progress_" + a.id);
+        const current = document.getElementById("current_" + a.id);
+
+        if(btn){
+          btn.innerHTML = "▶";
+          btn.classList.remove("glow-playing");
+        }
+        if(progress) progress.value = 0;
+        if(current) current.textContent = "0:00";
+
+      }
+
+    });
+
+    if(!audio.dataset.initialized){
+
+      audio.dataset.initialized = "true";
+
+      // 🔹 garante carregamento dos metadados (tempo total)
+      audio.load();
+
+      audio.addEventListener("loadedmetadata", ()=>{
+        durationEl.textContent = formatTime(audio.duration);
+      });
+
+      audio.addEventListener("timeupdate", ()=>{
+
+        const percent = (audio.currentTime / audio.duration) * 100;
+        progressBar.value = percent;
+
+        currentTimeEl.textContent = formatTime(audio.currentTime);
+
+      });
+
+      progressBar.addEventListener("input", ()=>{
+
+        const time = (progressBar.value / 100) * audio.duration;
+        audio.currentTime = time;
+
+      });
+
+      audio.addEventListener("ended", ()=>{
+
+        progressBar.value = 0;
+        currentTimeEl.textContent = "0:00";
+        playBtn.innerHTML = "▶";
+        playBtn.classList.remove("glow-playing");
+
+      });
+
+    }
+
+    if(audio.paused){
+      audio.play();
+      playBtn.innerHTML = "⏸";
+      playBtn.classList.add("glow-playing");
+    }
+    else{
+      audio.pause();
+      playBtn.innerHTML = "▶";
+      playBtn.classList.remove("glow-playing");
+    }
+
+  }
+
+  function formatTime(seconds) {
+
+    const min = Math.floor(seconds / 60);
+    const sec = Math.floor(seconds % 60);
+
+    return min + ":" + (sec < 10 ? "0" + sec : sec);
+
+  }
+
+  document.querySelectorAll('.fade-in-up img').forEach(img => {
+
+    img.style.cursor = "zoom-in";
+
+    img.addEventListener("click", () => {
+
+      const overlay = document.createElement("div");
+      overlay.className = "image-lightbox";
+
+      const bigImg = document.createElement("img");
+      bigImg.src = img.src;
+
+      overlay.appendChild(bigImg);
+
+      document.body.appendChild(overlay);
+
+      overlay.addEventListener("click", () => {
+        overlay.remove();
+      });
+
+    });
+
+  });
+
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9dd76d4e355af199',t:'MTc3MzcwMjU4MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
